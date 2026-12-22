@@ -1,0 +1,77 @@
+/* Added after haita's own styles. Only the textbook components are styled here. */
+/* New Computer Modern Math: the maths font Typst uses in the PDF (GUST Font Licence), so formulas match print */
+@font-face { font-family: "New Computer Modern Math"; font-weight: 400; src: local("New Computer Modern Math"), url("fonts/NewCMMath-Regular.otf") format("opentype"); }
+@font-face { font-family: "New Computer Modern Math"; font-weight: 700; src: url("fonts/NewCMMath-Bold.otf") format("opentype"); }
+#haita-main-content math { font-family: "New Computer Modern Math", "Cambria Math", serif; }
+
+/* IBM Plex Sans (SIL Open Font Licence); build.ps1 copies fonts/ into the site */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: local("IBM Plex Sans Regular"), url("fonts/IBMPlexSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: italic; font-display: swap; src: local("IBM Plex Sans Italic"), url("fonts/IBMPlexSans-Italic.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: local("IBM Plex Sans SemiBold"), url("fonts/IBMPlexSans-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: normal; font-display: swap; src: local("IBM Plex Sans Bold"), url("fonts/IBMPlexSans-Bold.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-style: italic; font-display: swap; src: local("IBM Plex Sans Bold Italic"), url("fonts/IBMPlexSans-BoldItalic.ttf") format("truetype"); }
+html, :host { font-family: "IBM Plex Sans", Lato, sans-serif; }
+
+.book-title { padding: 1.2rem 1rem; font-size: .9rem; line-height: 1.4; color: #fff; background: #1f4e79; }
+.book-title strong { font-size: 1.25rem; }
+#haita-main-content h1, #haita-main-content h2, #haita-main-content h3 { color: #1f4e79; }
+
+.box { --c: #0074d9; margin: 1.4rem 0; padding: .7rem 1.1rem; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  border-radius: 9px; background: color-mix(in srgb, var(--c) 8%, transparent); }
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+#haita-main-content .box-title { margin: 0 0 .5rem; font-weight: 700; color: color-mix(in srgb, var(--c, #1f4e79) 75%, black); }
+.definition { --c: #2a8f8f; }  .example { --c: #9b30a8; }  .misconception { --c: #e07b1a; }
+.practical { --c: #2a9d3a; }   .safety { --c: #a88f00; }   .objectives { --c: #1f4e79; }
+.aside { --c: #6b7785; }
+/* the title is one block of running text (a flex row would split a formula in the title off into its own column) */
+#haita-main-content details.box > summary.box-title { cursor: pointer; list-style: none; display: block; margin: 0; line-height: 1.5; }
+details.box > summary.box-title::-webkit-details-marker { display: none; }
+details.box > summary.box-title::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; }
+details.box[open] > summary.box-title::before { transform: rotate(90deg); }
+#haita-main-content details.box[open] > summary.box-title { margin-bottom: .6rem; }
+details.box > summary.box-title:hover { text-decoration: underline; }
+details.box > summary.box-title math { font-weight: 700; }
+details.box > summary.box-title ~ :last-child { margin-bottom: 0; }
+.inquiry { padding: .7rem 1rem; border: 1px solid #ff851b; border-radius: 5px; background: color-mix(in srgb, #ff851b 8%, transparent); }
+.pill { --c: #0074d9; padding: .1em .6em; border: 1px solid var(--c); border-radius: 1em; font-size: .8em; font-weight: 600;
+  background: color-mix(in srgb, var(--c) 10%, transparent); white-space: nowrap; }
+.metal-col { color: #1f6fb5; }  .counter-col { color: #2e7d32; }
+/* previous / next lesson buttons at the foot of each page */
+#haita-main-content footer > div:not(.text-right) > a::before { content: "← "; }
+#haita-main-content footer > div.text-right > a::after { content: " →"; }
+/* the label on a button that leads into another unit (the rules themselves are made in book.typ) */
+#haita-main-content footer > div::before { display: block; padding: .7rem 1rem 0; font-size: .75rem; font-weight: 700;
+  letter-spacing: .03em; text-transform: uppercase; color: #b85c00; }
+@media (prefers-color-scheme: dark) { #haita-main-content footer > div::before { color: #f0a050; } }
+.pill-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: .5rem; margin: .8rem 0; }
+.pill-grid .pill { text-align: center; white-space: normal; }
+@media (max-width: 40rem) { .pill-grid { grid-template-columns: 1fr; } }
+.hint { font-style: italic; opacity: .8; }
+
+.checkpoint { margin: 1.8rem 0; }
+.q { display: grid; grid-template-columns: 2rem minmax(0, 1fr); margin: 1rem 0; }
+.q .qn { font-weight: 700; }
+.q p { margin: 0 0 .4rem; }
+.q summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: #1f4e79; }
+.q details[open] { padding: .3rem .8rem; border-left: 3px solid #1f4e79; background: color-mix(in srgb, #1f4e79 7%, transparent); }
+
+#haita-main-content dt { font-weight: 700; }
+#haita-main-content dd { margin: 0 0 .5rem 1.5rem; }
+
+.struct svg { max-width: 100%; height: auto !important; }
+#haita-main-content figcaption { font-style: italic; opacity: .7; }
+.drawn svg { margin: 0 auto; max-width: 100%; height: auto !important; }
+
+@media (prefers-color-scheme: dark) {
+  #haita-main-content h1, #haita-main-content h2, #haita-main-content h3, .q summary { color: #9cc3e8; }
+  #haita-main-content .box-title { color: color-mix(in srgb, var(--c, #1f4e79) 50%, white); }
+  .metal-col { color: #6db3f2; }  .counter-col { color: #7fd48a; }
+  .struct svg { background: #fff; border-radius: 4px; padding: .25rem; }
+  .drawn svg { background: #fff; border-radius: 6px; padding: .5rem; }   /* drawings are black on white */
+}
+@media print { #main-toc, .q summary { display: none; } }
+
+/* #centred: a centred line or table */
+#haita-main-content .centred { text-align: center; }
+#haita-main-content .centred table { margin-left: auto; margin-right: auto; }

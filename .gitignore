@@ -1,0 +1,4 @@
+# Built files: GitHub builds the website itself, and the PDFs (with the answers) stay on this computer
+output/
+_site/
+*.pdf

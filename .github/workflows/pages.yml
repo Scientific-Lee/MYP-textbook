@@ -1,0 +1,54 @@
+# Builds the website from main.typ and publishes it on GitHub Pages after every push to main.
+# Progress and errors: the Actions tab of the repository on github.com.
+# One-time setup on github.com: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # also a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                # a newer push replaces a build that is still running
+  group: pages
+  cancel-in-progress: true
+
+env:
+  TYPST_VERSION: 0.15.1     # the same version as on your computer (typst --version)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Typst
+        run: |
+          curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+
+      - name: Build the website
+        env:
+          TYPST_FEATURES: html,bundle
+        run: |
+          typst compile --root . --font-path fonts -f bundle main.typ _site
+          mkdir -p _site/fonts
+          cp fonts/* _site/fonts/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
