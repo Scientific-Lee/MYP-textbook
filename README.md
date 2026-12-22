@@ -14,6 +14,7 @@ One set of Typst files gives a website and a print PDF. Built with [haita](https
 | `figures.typ` | Shared drawings: `atom-diagram()` (hydrogen atom, `with-electron: false` for H⁺), `particle`, `charge` |
 | `graphs.typ` | `scatter-graph`, `line-graph`, `blank-graph`, `fit-values` |
 | `web.css` | Web styles for the components |
+| `web.js` | Collapsible units in the website's sidebar |
 | `build.ps1` | Builds everything into `output/` |
 | `ws.typ` | Copy of `Worksheet template/ws.typ` (for `#to` and `mcq`). Copy it again after changing the worksheet template |
 | `.github/workflows/pages.yml` | Builds and publishes the website on GitHub after each push |

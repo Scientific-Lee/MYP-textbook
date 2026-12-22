@@ -60,6 +60,7 @@
   paged-renderer: _print.with(licence: licence),
   html-renderer: new-hamber.html-renderer.with(
     extra-css: read("web.css") + "\n" + _unit-button-css(tree),
+    extra-head-content: html.script(read("web.js")),   // collapsible units in the sidebar
     sidebar-image: html.div(class: "book-title", html.strong(title)),
     footer-content: [#_credit(authors, licence) · Built with #link("https://github.com/wensimehrp/haita")[Haita]],
   ),

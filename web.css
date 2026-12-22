@@ -14,6 +14,15 @@ html, :host { font-family: "IBM Plex Sans", Lato, sans-serif; }
 
 .book-title { padding: 1.2rem 1rem; font-size: .9rem; line-height: 1.4; color: #fff; background: #1f4e79; }
 .book-title strong { font-size: 1.25rem; }
+
+/* collapsible units in the sidebar (web.js) */
+.toc-js #main-toc > ol { visibility: hidden; }
+#main-toc li[hidden] { display: none !important; }
+#main-toc .toc-unit { display: flex; gap: .45em; align-items: baseline; width: 100%; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#main-toc .toc-unit::before { content: "\25B8"; flex: none; width: .8em; transition: transform .15s; }
+#main-toc .toc-unit[aria-expanded="true"]::before { transform: rotate(90deg); }
+#main-toc .toc-unit:focus-visible { outline: 2px solid #4a90d9; outline-offset: 2px; }
 #haita-main-content h1, #haita-main-content h2, #haita-main-content h3 { color: #1f4e79; }
 
 .box { --c: #0074d9; margin: 1.4rem 0; padding: .7rem 1.1rem; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
