@@ -36,8 +36,8 @@
     + "stroke='black' stroke-width='1.4'/><rect x='5.5' y='10' width='11' height='2'/>" + plus + "</svg>")
   let mask = "url(\"data:image/svg+xml;utf8," + svg + "\") center/100% 100% no-repeat"
   (if n != "" { html.elem("mtext", attrs: (style: "display:inline-block;height:1.1em;line-height:1.1em;vertical-align:middle;"
-    + "font-weight:700;font-size:1.2em;margin-right:0.1em"), n) })
-  html.elem("mtext", attrs: (style: "display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;font-size:1.2em;"
+    + "font-weight:700;font-size:1em;margin-right:0.1em"), n) })
+  html.elem("mtext", attrs: (style: "display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;font-size:1em;"
     + "overflow:hidden;text-indent:-100em;white-space:nowrap;margin-left:0.05em;background:currentColor;"
     + "-webkit-mask:" + mask + ";mask:" + mask), if sign == "+" { "+" } else { sym.minus })
 } else {
