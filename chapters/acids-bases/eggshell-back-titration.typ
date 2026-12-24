@@ -29,7 +29,7 @@
 #example(title: [moles in an aliquot])[
   A 250 cm³ flask contains 0.0400 mol of sodium chloride. A 25.0 cm³ aliquot is taken.
   $ n_"aliquot" = 0.0400 times 25.0 / 250 = 0.00400 "mol" $
-  The concentration is the same in both: $0.0400 / 0.250 = 0.160 "mol/dm"^3$.
+  The concentration is the same in both: $0.0400 / 0.250 = 0.160 med "mol/dm"^3$.
 ]
 
 = The idea of a back titration
@@ -53,7 +53,7 @@ The acid must be in excess, so that *all* the calcium carbonate reacts and some 
   table(columns: (auto, 1fr), align: (center + horizon, left + horizon),
     table.header[][*Step*],
     [1], [Crush a dry eggshell to a fine powder. Weigh *0.4–0.5 g* of it into a beaker.],
-    [2], [Use a pipette to add exactly *20.0 cm³ of 1.00 mol/dm³ HCl*. Add it slowly: it fizzes.],
+    [2], [Use a pipette to add exactly *20.0 cm³ of 1.00 mol/dm³ HCl*. Add it slowly: it #kw([effervesces], [fizzes: bubbles of gas are produced]).],
     [3], [Swirl until there are no more bubbles (5–10 minutes).],
     [4], [Pour everything into a *200 cm³ volumetric flask*. Rinse the beaker and funnel with distilled water into the flask.],
     [5], [Make up to the line with distilled water. Stopper the flask and turn it upside down about 10 times.],
@@ -86,7 +86,7 @@ Methyl orange is used, not phenolphthalein. Some #ch("CO2") dissolves to make a 
   table(columns: (1fr, auto, auto, 1.2fr), align: (left + horizon, center + horizon, center + horizon, left + horizon),
     table.header[*Mistake*][*Titre*][*% #ch("CaCO3")*][*Why*],
     [The burette was rinsed with water, but not with NaOH.], [bigger], [lower], [The NaOH is diluted, so more is needed. More acid seems left over, so less seems to have reacted.],
-    [Some acid sprayed out of the beaker while it fizzed.], [smaller], [higher], [Less acid is left over, so more seems to have reacted.],
+    [Some acid sprayed out of the beaker while it effervesced.], [smaller], [higher], [Less acid is left over, so more seems to have reacted.],
     [The eggshell was still damp when it was weighed.], [same], [lower], [The same #ch("CaCO3") reacts, but the mass includes water, so the percentage is too low.],
   ),
   caption: [How some mistakes change the result.])
@@ -115,7 +115,7 @@ Methyl orange is used, not phenolphthalein. Some #ch("CO2") dissolves to make a 
     + start: $1.00 times 0.0250 = 0.0250 "mol"$. Reacted: $0.0250 - 0.00940 = 0.0156 "mol"$.
     + $n("CaCO"_3) = 0.0156 / 2 = 0.00780 "mol"$; mass $= 0.00780 times 100 = 0.780 "g"$; $0.780 / 1.00 times 100 = 78.0 %$.
   ])[
-    An antacid tablet (1.00 g) contains calcium carbonate. It was added to 25.0 cm³ of 1.00 mol/dm³ HCl (an excess). When the fizzing stopped, the mixture was made up to 250 cm³. A 25.0 cm³ aliquot was titrated with 0.100 mol/dm³ NaOH. The mean titre was 9.40 cm³. #ch("M_r") of #ch("CaCO3") = 100.
+    An antacid tablet (1.00 g) contains calcium carbonate. It was added to 25.0 cm³ of 1.00 mol/dm³ HCl (an excess). When the effervescence stopped, the mixture was made up to 250 cm³. A 25.0 cm³ aliquot was titrated with 0.100 mol/dm³ NaOH. The mean titre was 9.40 cm³. #ch("M_r") of #ch("CaCO3") = 100.
     + *Calculate* the moles of HCl left over in the aliquot, then in the whole flask.
     + *Calculate* the moles of HCl that reacted with the tablet.
     + *Calculate* the percentage by mass of calcium carbonate in the tablet.

@@ -3,6 +3,8 @@
 @font-face { font-family: "New Computer Modern Math"; font-weight: 400; src: local("New Computer Modern Math"), url("fonts/NewCMMath-Regular.otf") format("opentype"); }
 @font-face { font-family: "New Computer Modern Math"; font-weight: 700; src: url("fonts/NewCMMath-Bold.otf") format("opentype"); }
 #haita-main-content math { font-family: "New Computer Modern Math", "Cambria Math", serif; }
+/* room above and below fractions in a line of text, so that they do not touch when the text wraps */
+#haita-main-content math:not([display="block"]):has(mfrac) { margin-block: .3em; }
 
 /* IBM Plex Sans (SIL Open Font Licence); build.ps1 copies fonts/ into the site */
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: local("IBM Plex Sans Regular"), url("fonts/IBMPlexSans-Regular.ttf") format("truetype"); }
@@ -14,6 +16,12 @@ html, :host { font-family: "IBM Plex Sans", Lato, sans-serif; }
 
 .book-title { padding: 1.2rem 1rem; font-size: .9rem; line-height: 1.4; color: #fff; background: #1f4e79; }
 .book-title strong { font-size: 1.25rem; }
+
+/* #sim: a simulation in a frame */
+#haita-main-content .sim { margin: 0 auto; }
+#haita-main-content .sim iframe { display: block; width: 100%; border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 6px; background: transparent; }
+#haita-main-content .sim .sim-open { display: block; margin-top: .3rem; font-size: .85rem; text-align: right; }
 
 /* collapsible units in the sidebar (web.js) */
 .toc-js #main-toc > ol { visibility: hidden; }
@@ -61,6 +69,11 @@ details.box > summary.box-title ~ :last-child { margin-bottom: 0; }
 .checkpoint { margin: 1.8rem 0; }
 .q { display: grid; grid-template-columns: 2rem minmax(0, 1fr); margin: 1rem 0; }
 .q .qn { font-weight: 700; }
+.q .qn::after { content: "."; }
+/* parts of a question and of its answer: 1. a. i., as in print */
+#haita-main-content .q ol { list-style-type: lower-alpha; margin-block: 0 .4rem; }
+#haita-main-content .q ol ol { list-style-type: lower-roman; }
+#haita-main-content .q li:first-child { margin-top: 0; }
 .q p { margin: 0 0 .4rem; }
 .q summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: #1f4e79; }
 .q details[open] { padding: .3rem .8rem; border-left: 3px solid #1f4e79; background: color-mix(in srgb, #1f4e79 7%, transparent); }
@@ -84,3 +97,111 @@ details.box > summary.box-title ~ :last-child { margin-bottom: 0; }
 /* #centred: a centred line or table */
 #haita-main-content .centred { text-align: center; }
 #haita-main-content .centred table { margin-left: auto; margin-right: auto; }
+
+/* #note: a footnote that opens over the text (web.js adds the rollover and puts it next to its number) */
+#haita-main-content .note-mark { display: inline; margin: 0 .1em; padding: 0 .35em; border: 0; border-radius: .6em; font: inherit;
+  font-size: .7em; font-weight: 700; line-height: 1.4; vertical-align: super; cursor: pointer; position: relative;
+  color: #1f4e79; background: color-mix(in srgb, #1f4e79 14%, transparent); }
+#haita-main-content .note-mark::after { content: ""; position: absolute; inset: -.7em -.5em; }   /* a bigger target for a finger */
+#haita-main-content .note-mark:hover, #haita-main-content .note-mark:has(+ .note-text:popover-open) { color: #fff; background: #1f4e79; }
+#haita-main-content .note-mark:focus-visible { outline: 2px solid #4a90d9; outline-offset: 2px; }
+/* #kw: a key word shows its meaning in the same way */
+#haita-main-content .kw { cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+#haita-main-content .kw:hover, #haita-main-content .kw:has(+ .note-text:popover-open) { text-decoration-color: currentColor; }
+#haita-main-content .kw:focus-visible { outline: 2px solid #4a90d9; outline-offset: 2px; border-radius: 2px; }
+#haita-main-content .note-text { max-width: min(22rem, calc(100vw - 1.5rem)); padding: .6rem .8rem; border: 1px solid #9db4c9;
+  border-radius: 7px; background: #fff; color: #222; box-shadow: 0 4px 16px rgb(0 0 0 / .25);
+  font-size: .9rem; font-weight: 400; font-style: normal; line-height: 1.5; text-align: left; }
+@media (prefers-color-scheme: dark) {
+  #haita-main-content .note-mark { color: #9cc3e8; background: color-mix(in srgb, #9cc3e8 20%, transparent); }
+  #haita-main-content .note-mark:hover, #haita-main-content .note-mark:has(+ .note-text:popover-open) { color: #10202f; background: #9cc3e8; }
+  #haita-main-content .note-text { background: #26303a; color: #eee; border-color: #4b6075; }
+}
+
+/* #step-arrows: boxes and arrows drawn beneath the text of a calculation by web.js; the text stays selectable */
+.step-arrows { position: relative; isolation: isolate; --s0: #1f6fb5; --s1: #c65d00; --s2: #2e7d32; }
+/* room for the arrows between the lines and below; no rules between the rows, which would look like part of an arrow */
+#haita-main-content .step-arrows td { padding-block: .6rem; }
+#haita-main-content .step-arrows tr { border: 0; }
+#haita-main-content .step-arrows td:last-child { white-space: nowrap; }   /* a wrapped line would lie in the way of an arrow */
+@media (max-width: 380px) { #haita-main-content .step-arrows td { font-size: .76rem; padding-inline: 0 .4rem; } #haita-main-content .step-arrows td:last-child { padding-inline-end: 0; } }
+.step-arrows > svg > g { opacity: 0; transition: opacity .9s ease; }   /* web.js adds .on when the reader gets there */
+.step-arrows > svg > g.on { opacity: 1; }
+.step-arrows .step-in { transition: color .9s ease; }
+@media print { .step-arrows > svg > g { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .step-arrows > svg > g, .step-arrows .step-in { transition: none; } }
+.step-arrows .step-out { margin-inline: .3em; }   /* room for the highlight box */
+.step-arrows:has([data-from="bottom"]) { padding-bottom: .9rem; }
+#haita-main-content .box > .step-arrows:last-child > table { margin-bottom: 0; }
+#haita-main-content .step-arrows > svg { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; overflow: visible; pointer-events: none; z-index: -1; }
+@media (prefers-color-scheme: dark) { .step-arrows { --s0: #6db3f2; --s1: #f0a050; --s2: #7fd48a; } .step-arrows .step-out { color: #fff; } }
+
+/* equations (#ch) stay on one line, but on a narrow screen they may break at the arrow. In a table that is wider than
+   its place, web.js adds .tight (smaller text), .wrap (equations break at the arrow) or both, whichever is enough */
+.ch-eq { white-space: nowrap; }
+.ch-side { display: inline-block; white-space: nowrap; }
+@media (max-width: 40rem) { :not(td) > .ch-eq { white-space: normal; } }
+table.wrap .ch-eq, table.wrap .ch-line { white-space: normal !important; }
+#haita-main-content table.tight :is(th, td) { font-size: .75rem; padding-inline: 0 .5rem; }
+#haita-main-content table.tiny :is(th, td) { font-size: .68rem; padding-inline: 0 .35rem; }
+#haita-main-content table:is(.tight, .tiny) :is(th, td):last-child { padding-inline-end: 0; }
+/* the replay button of a worked example with arrows (added by web.js) */
+.box:has(> .replay) { position: relative; }
+#haita-main-content .box:has(> .replay) > .box-title { padding-right: 5.5rem; }
+#haita-main-content .replay { position: absolute; top: .6rem; right: .7rem; display: flex; align-items: center; gap: .35rem; margin: 0; padding: .15rem .55rem;
+  font: inherit; font-size: .8rem; line-height: 1.5; cursor: pointer; color: color-mix(in srgb, var(--c) 75%, black); background: transparent;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 1rem; }
+#haita-main-content .replay:hover { background: color-mix(in srgb, var(--c) 16%, transparent); }
+#haita-main-content .replay:focus-visible { outline: 2px solid #4a90d9; outline-offset: 2px; }
+#haita-main-content .replay > svg { width: .85rem; height: .85rem; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rewind .step-arrows > svg > g, .rewind .step-in, .rewind .hop { transition: none !important; }
+@media (max-width: 600px) {   /* only the icon, with room for a finger */
+  #haita-main-content .replay { top: .45rem; right: .5rem; padding: .5rem; }
+  #haita-main-content .replay > span { display: none; }
+  #haita-main-content .box:has(> .replay) > .box-title { padding-right: 2rem; }
+}
+@media (prefers-color-scheme: dark) { #haita-main-content .replay { color: color-mix(in srgb, var(--c) 50%, white); } }
+@media print { #haita-main-content .replay { display: none; } }
+/* #hop-arrow: a curved, labelled arrow from a number to the one in the next cell; it fades in like #step-arrows */
+table:has(.hop) { --s0: #1f6fb5; --s1: #c65d00; --s2: #2e7d32; }
+#haita-main-content table:has(.hop) { table-layout: fixed; }   /* equal columns after the first */
+#haita-main-content table:has(.hop) :is(th, td):first-child { width: 29%; }
+#haita-main-content tr:has(.hop) > td { vertical-align: middle; }
+#haita-main-content td:has(> .hop-cell) { padding-block: 0; padding-right: 0; }
+.hop-cell { display: flex; align-items: center; gap: .35rem; }
+.hop { position: relative; flex: 1; min-width: 0; height: 4rem; font-size: .75rem; line-height: 1.25; color: var(--c); transition: opacity .9s ease; }
+.hop.wait { opacity: 0; }
+/* the middle of .hop is level with the middle of the numbers: both ends of the arrow are there */
+.hop > span { position: absolute; left: 0; right: 0; display: flex; justify-content: center; white-space: nowrap; }
+.hop-up > span { bottom: calc(50% + 16px); } .hop-down > span { top: calc(50% + 16px); }
+.hop > .hop-arc { display: block; height: 20px; }
+.hop-up > .hop-arc { bottom: 50%; } .hop-down > .hop-arc { top: 50%; }
+.hop-down > .hop-arc { transform: scaleY(-1); }
+#haita-main-content .hop-arc > svg { position: absolute; margin: 0; overflow: visible; }
+#haita-main-content .hop-arc > .hop-line { left: 0; top: 0; width: calc(100% - 6px); height: 100%; fill: none; stroke: var(--c); stroke-width: 1.5; }
+#haita-main-content .hop-arc > .hop-head { right: 0; bottom: 0; width: 9px; height: 9px; fill: var(--c); }
+@media (max-width: 40rem) {   /* narrow screens: make the whole row fit */
+  #haita-main-content table:has(.hop) { font-size: .75rem; }
+  #haita-main-content table:has(.hop) :is(th, td) { padding-inline: .2rem; }
+  #haita-main-content table:has(.hop) :is(th, td):first-child { width: 25%; }
+  .hop { font-size: .65rem; }
+}
+@media (prefers-color-scheme: dark) { table:has(.hop) { --s0: #6db3f2; --s1: #f0a050; --s2: #7fd48a; } }
+@media (prefers-reduced-motion: reduce) { .hop { transition: none; } }
+@media print { .hop.wait { opacity: 1; } }
+
+/* #formula-arrows: a formula with a labelled arrow to each symbol, as live text */
+.formula-arrows { --c: #1f7a7a; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .9rem 0 .3rem; }
+.fa-label { color: var(--c); line-height: 1.3; }
+.formula-arrows > .fa-label { text-align: right; }
+.fa-formula { font-size: 1.75em; }
+#haita-main-content .fa-formula math { margin-block: 0; }
+.fa-parts { display: flex; flex-direction: column; align-self: stretch; justify-content: space-around; margin-left: -.2rem; }
+.fa-parts > span { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.fa-arrow { position: relative; flex: none; width: 2.6rem; height: 1.5px; background: var(--c); }
+.fa-arrow::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); border: solid transparent; border-width: 4px 8px; }
+.fa-right { margin-right: 7px; } .fa-right::after { left: 100%; border-right-width: 0; border-left-color: var(--c); }
+.fa-left { margin-left: 7px; } .fa-left::after { right: 100%; border-left-width: 0; border-right-color: var(--c); }
+@media (max-width: 40rem) { .formula-arrows, .fa-parts > span { gap: .3rem; } .fa-arrow { width: 1.1rem; } .fa-label { font-size: .85rem; } }
+@media (prefers-color-scheme: dark) { .formula-arrows { --c: #6cc5c5; } }

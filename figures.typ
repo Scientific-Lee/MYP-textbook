@@ -43,6 +43,29 @@
   })
 }
 
+// A formula of the form a = b / c with an arrow from a label to each symbol. Each argument is (symbol, label).
+//   #formula-arrows(($c$, [concentration]), ($n$, [amount]), ($V$, [volume]))
+// This is the print version. textbook_template.typ adds a web version made of live text.
+#let formula-arrows(subject, top, bottom, color: teal.darken(30%), size: 1.8em, length: 1.1cm) = {
+  let head = 0.24cm
+  let arrow(right) = box(width: length, height: head, {
+    place(std.top + left, dx: if right { 0cm } else { head }, dy: head / 2, line(length: length - head, stroke: 1.1pt + color))
+    place(std.top + left, dx: if right { length - head } else { 0cm },
+      if right { polygon(fill: color, (0cm, 0cm), (head, head / 2), (0cm, head)) }
+      else { polygon(fill: color, (head, 0cm), (0cm, head / 2), (head, head)) })
+  })
+  let sym(it) = text(size: size, it)
+  let lab(it) = text(fill: color, it)
+  align(center, grid(columns: 5, align: horizon, column-gutter: 0.2cm,
+    lab(subject.at(1)), arrow(true), sym(subject.at(0)), sym($=$),
+    // two rows of equal height, so the fraction line is level with the equals sign
+    grid(columns: 3, rows: (0.95cm, 0.95cm), align: (center + horizon, horizon, left + horizon),
+      inset: (x: 0.1cm),
+      sym(top.at(0)), arrow(false), lab(top.at(1)),
+      grid.hline(start: 0, end: 1, stroke: 0.9pt),
+      sym(bottom.at(0)), arrow(false), lab(bottom.at(1)))))
+}
+
 // ---------------------------------------------------------------- acid donating H+ to water
 #import "dotcross.typ": covd
 
@@ -330,15 +353,16 @@
 })
 #let acid-hplus = _ball(0.42em, _hcol)[H#super[+]]
 #let acid-aminus = _ball(0.55em, _acol.lighten(25%))[A#super[−]]
-#let _spots = ((0.17, 0.32), (0.86, 0.24), (0.50, 0.80), (0.82, 0.78), (0.18, 0.80), (0.50, 0.52), (0.58, 0.20), (0.80, 0.52))
+#let _spots = ((0.14, 0.23), (0.79, 0.21), (0.46, 0.80), (0.79, 0.78), (0.14, 0.82), (0.29, 0.52), (0.47, 0.24), (0.65, 0.50))
 // n-split: molecules that have released their H+; n-intact: molecules still whole (8 in all at most)
 #let acid-beaker(n-split: 0, n-intact: 0, w: 8em, h: 6em, label: none) = box(width: w, {
-  box(width: w, height: h, stroke: (left: 1.2pt, right: 1.2pt, bottom: 1.2pt), radius: (bottom: 6pt), fill: aqua.lighten(88%), {
+  box(width: w, height: h, stroke: (left: 1.2pt, right: 1.2pt, bottom: 1.2pt), radius: (bottom: 6pt), fill: aqua.lighten(88%), context {
     let k = 0
     for i in range(n-split) {
       let (x, y) = _spots.at(k); k += 1
-      place(top + left, dx: x * w - 0.9em, dy: y * h - 0.55em, acid-aminus)
-      place(top + left, dx: x * w + 0.55em, dy: y * h - 0.8em, acid-hplus)
+      let cx = calc.max(1.05em.to-absolute(), calc.min((x * w).to-absolute(), (w - 1.55em).to-absolute())) // keep the pair inside the glass
+      place(top + left, dx: cx - 0.9em, dy: y * h - 0.55em, acid-aminus)
+      place(top + left, dx: cx + 0.55em, dy: y * h - 0.8em, acid-hplus)
     }
     for i in range(n-intact) {
       let (x, y) = _spots.at(k); k += 1

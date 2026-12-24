@@ -1,4 +1,4 @@
-﻿// ===== SCIENCE TEXTBOOK TEMPLATE (one source -> website and print PDF, built with haita) =====
+// ===== SCIENCE TEXTBOOK TEMPLATE (one source -> website and print PDF, built with haita) =====
 // main.typ:       (imports book.typ) #textbook(title: [...], tree: (chapter("density", content: include "chapters/density.typ"),))
 // a chapter file: #import "../textbook_template.typ": *
 //                 #show: chapter-page.with(title: [Density])
@@ -91,13 +91,19 @@
       colw = range(segs.len()).map(i => calc.max(..run.map(m => m.value.at(i, default: 0))))
     }
   }
-  html.elem("span", attrs: (style: "white-space:nowrap"), {
+  html.elem("span", attrs: (class: "ch-line", style: "white-space:nowrap"), {
     marker
-    for (i, s) in segs.enumerate() {
-      let r = _ch(s, scope: scope, ..args)
+    let piece(i) = {
+      let r = _ch(segs.at(i), scope: scope, ..args)
       if i < segs.len() - 1 {
         html.elem("span", attrs: (style: "display:inline-block;min-width:" + str(calc.round(colw.at(i) * 1.04 + 0.5, digits: 3)) + "em"), r)
       } else { r }
+    }
+    // the two sides of the arrow, so that a table too wide for a phone can break the line there (web.js, web.css)
+    let arrow = segs.position(s => s.starts-with("->") or s.starts-with("<=>"))
+    if arrow in (none, 0) { range(segs.len()).map(piece).join() } else {
+      html.elem("span", attrs: (class: "ch-side"), range(arrow).map(piece).join())
+      html.elem("span", attrs: (class: "ch-side"), range(arrow, segs.len()).map(piece).join())
     }
   })
 }
@@ -155,7 +161,15 @@
     } else {
       _ch(f, scope: (to: _ws-to) + plus + scope, ..args)
     }
-  } else { _ch(f, scope: scope, ..args) }
+  } else {
+    // web: a browser cannot break a line inside maths, so an equation is cut in two at its arrow (.ch-eq in web.css)
+    let cut = f.position(regex("\s(->|<=>)"))
+    if cut == none { _ch(f, scope: scope, ..args) } else {
+      context if "target" in dictionary(std) and std.target() == "html" {
+        html.elem("span", attrs: (class: "ch-eq"), { _ch(f.slice(0, cut), scope: scope, ..args); [ ]; _ch(f.slice(cut).trim(), scope: scope, ..args) })
+      } else { _ch(f, scope: scope, ..args) }
+    }
+  }
 }
 // The formula, plus its plain-text form carried alongside as metadata (invisible) for headings to find.
 #let ch(formula, scope: (:), ..args) = if type(formula) == str {
@@ -199,8 +213,10 @@
 // html.frame does not inherit the print styles, so set the drawing's font here
 #let _frame(body) = html.frame({ set text(font: "IBM Plex Sans", size: 10.5pt); set par(justify: false); body })
 // Anything that uses layout or drawing. In the web page it becomes an SVG of width w.
-#let drawn(body, w: 16cm) = context if _web() {
-  _el("div", class: "drawn", _frame(block(width: w, body)))
+// alt: describes the drawing for screen readers on the web.
+#let drawn(body, w: 16cm, alt: none) = context if _web() {
+  if alt == none { _el("div", class: "drawn", _frame(block(width: w, body))) }
+  else { _el("div", class: "drawn", role: "img", aria-label: alt, _frame(block(width: w, body))) }
 } else { body }
 
 // Numbered figure for drawings. Photos can go in a normal #figure(image(..)).
@@ -217,6 +233,19 @@
 #import "molecules.typ": F, S, D, B, up, dn, CX, bracketed
 #import "dotcross.typ" as _dc
 #import "figures.typ": *      // charge, particle, atom-diagram
+// #formula-arrows(($c$, [concentration]), ($n$, [amount]), ($V$, [volume])): the formula c = n / V with an arrow
+// from a label to each symbol. Do not put it in #drawn or #diagram: on the web it is live text and maths.
+#import "figures.typ" as _fig
+#let formula-arrows(subject, top, bottom, ..args) = context if _web() {
+  let arrow(dir) = _el("span", class: "fa-arrow fa-" + dir, aria-hidden: "true", [])
+  let label(it) = _el("span", class: "fa-label", it)
+  _el("div", class: "formula-arrows", {
+    label(subject.at(1))
+    arrow("right")
+    _el("span", class: "fa-formula", $#subject.at(0).body = #math.frac(top.at(0).body, bottom.at(0).body)$)
+    _el("span", class: "fa-parts", for part in (top, bottom) { _el("span", { arrow("left"); label(part.at(1)) }) })
+  })
+} else { _fig.formula-arrows(subject, top, bottom, ..args) }
 #let _struct(body) = context if _web() { _el("div", class: "struct", _frame(body)) } else { body }
 #let skel(..args) = _struct(_mol.skel(..args))          // skeletal formula from SMILES
 #let disp(..args) = _struct(_mol.disp(..args))          // displayed formula (alchemist)
@@ -240,6 +269,32 @@
 #let scatter-graph(..args) = _struct(_gr.scatter-graph(..args))
 #let line-graph(..args)    = _struct(_gr.line-graph(..args))
 #let blank-graph(..args)   = _struct(_gr.blank-graph(..args))
+
+// ---------------------------------------------------------------- simulations
+// #sim("ph-scale.html", caption: [...], alt: "...")
+// A web page from the sims/ folder, live in the website. book.typ copies the file (and any extra
+// files: listed in files:, such as a 3D model) into the website's sims/ folder.
+// Print: a box with a QR code that opens the simulation on a phone.
+#import "@preview/tiaoma:0.3.0": qrcode as _qr
+#let site-url = "https://scientific-lee.github.io/MYP-textbook/"   // the published website
+#let sim(file, caption: none, alt: "", height: 420, files: ()) = {
+  [#metadata((file: file, files: files))<tb-sim>]
+  figure(kind: "sim", supplement: [Simulation], caption: caption, context if _web() {
+    _el("div", class: "sim", {
+      // pages are one folder down (acids-bases/titration.html), the simulations are in sims/
+      html.elem("iframe", attrs: (src: "../sims/" + file, title: alt, loading: "lazy",
+        style: "height:" + str(height) + "px", allowfullscreen: ""))
+      _el("a", class: "sim-open", href: "../sims/" + file, target: "_blank")[Open full screen ↗]
+    })
+  } else {
+    let url = site-url + "sims/" + file
+    block(width: 100%, inset: 0.8em, radius: 4pt, stroke: 1pt + accent, breakable: false,
+      grid(columns: (2.4cm, 1fr), gutter: 1em, align: horizon,
+        _qr(url, width: 2.4cm),
+        align(left)[*Interactive simulation.* Scan the code, or open the website version of this page, to try it. \
+         #text(size: 0.85em, fill: luma(90), url)]))
+  })
+}
 
 // ---------------------------------------------------------------- boxes
 // label: none gives a box with no title bar. breakable: false keeps a short box on one page.
@@ -308,6 +363,155 @@
     above: 0.6em, below: 1em)[*Inquiry question:* #body]
 }
 
+// ---------------------------------------------------------------- arrows between the steps of a calculation
+// Shows where an answer is used again. The numbers stay live text: the highlight box on the answer and the arrow
+// are a layer drawn beneath the text. The arrow goes around the equations, not through them.
+//   #step-arrows(table(..., $n = 4.0 / 40 = #step-out("n", "0.10") "mol"$, ..., $c = #step-in("n", "0.10") / 0.500$))
+// step-out: the answer; step-in: where it is used (same name). from: "top" goes around the left and points down
+// (use it for the top of a fraction); "bottom" goes around the right and points up (the bottom of a fraction).
+#let step-colors = (rgb("#1f6fb5"), rgb("#c65d00"), rgb("#2e7d32"))
+#let _step-pt(kind, name, ..more) = [#metadata((kind: kind, name: name, ..more.named()))<tb-step>]
+// the number an arrow points to, in the colour of the arrow (print): the first answer in the block gets the first colour, and so on
+#let _step-colored(name, number) = context {
+  let starts = query(selector(<tb-step-start>).before(here()))
+  if starts.len() == 0 { return number }
+  let outs = query(selector(<tb-step>).after(starts.last().location()).before(here())).filter(m => m.value.kind == "out")
+  let i = outs.position(m => m.value.name == name)
+  if i == none { number } else { text(fill: step-colors.at(calc.rem(i, step-colors.len())), number) }
+}
+#let step-out(name, number) = context if _web() {
+  html.elem("mrow", attrs: (class: "step-out", data-step: name), number)
+} else { h(0.55em); _step-pt("out", name, size: measure(number)); number; h(0.5em) }   // room for the box
+// a word in a sentence that an arrow starts from, outside maths
+#let step-word(name, word) = context if _web() { _el("span", class: "step-out", data-step: name, word) } else {
+  h(0.25em); $#_step-pt("out", name, size: measure(word))$; word; h(0.25em)   // in maths the position is that of the baseline
+}
+#let step-in(name, number, from: "top") = context if _web() {
+  html.elem("mrow", attrs: (class: "step-in", data-step: name, data-from: from), number)
+} else { _step-pt("in", name, size: measure(number), from: from); _step-colored(name, number) }
+// a line through the points with rounded corners (print)
+#let _round-path(pts, r, stroke) = {
+  let toward(a, b) = {   // the point at distance r from a on the way to b (at most half way)
+    let (dx, dy) = ((b.at(0) - a.at(0)).pt(), (b.at(1) - a.at(1)).pt())
+    let len = calc.max(calc.sqrt(dx * dx + dy * dy), 0.01)
+    let k = calc.min(r.pt(), len / 2) / len
+    (a.at(0) + dx * k * 1pt, a.at(1) + dy * k * 1pt)
+  }
+  curve(stroke: stroke, curve.move(pts.first()),
+    ..for i in range(1, pts.len() - 1) {
+      (curve.line(toward(pts.at(i), pts.at(i - 1))), curve.quad(pts.at(i), toward(pts.at(i), pts.at(i + 1))))
+    },
+    curve.line(pts.last()))
+}
+#let step-arrows(body) = context if _web() { _el("div", class: "step-arrows", body) } else {
+  block(width: 100%, {
+    place(top + left, [#metadata(none)<tb-step-start>])
+    place(top + right, [#metadata(none)<tb-step-right>])
+    // the boxes and arrows come first, so that they lie beneath the text
+    context {
+      let start = query(selector(<tb-step-start>).before(here())).last().location()
+      let ends = query(selector(<tb-step-end>).after(start))
+      if ends.len() == 0 { return }
+      let o = start.position()
+      let right = query(selector(<tb-step-right>).after(start)).first().location().position().x - o.x
+      let pts = query(selector(<tb-step>).after(start).before(ends.first().location())).map(m => {
+        let p = m.location().position()
+        m.value + (x: p.x - o.x, y: p.y - o.y)
+      })
+      let em = text.size
+      place(top + left, {
+        for (i, a) in pts.filter(p => p.kind == "out").enumerate() {
+          let c = step-colors.at(calc.rem(i, step-colors.len()))
+          let (px, py) = (0.26 * em, 0.3 * em)
+          place(top + left, dx: a.x - px, dy: a.y - a.size.height - py,
+            rect(width: a.size.width + 2 * px, height: a.size.height + 2 * py, radius: 0.2 * em,
+              stroke: 0.9pt + c, fill: c.transparentize(82%)))
+          let own = pts.slice(0, pts.position(p => p == a)).filter(p => p.kind == "eq").at(-1, default: a)
+          for b in pts.filter(p => p.kind == "in" and p.name == a.name) {
+            let (x, y, tx) = (a.x + a.size.width / 2, a.y + py, b.x + b.size.width / 2)
+            // the equations in the same column that lie below the answer, down to the line it is used in
+            let below = pts.filter(p => p.kind == "eq" and p.x > own.x - em and p.y > a.y + em and p.y < b.y + em)
+            let y1 = a.y + 1.55 * em
+            let head = 0.45 * em
+            let shared = pts.any(p => p.kind == "in" and p.from == "right" and calc.abs((p.y - b.y).pt()) < 3)
+            let (line, tip, dir) = if b.from == "right" {   // over the top of the word and around the right end of the question
+              let side = right - 0.1 * em
+              let top = a.y - a.size.height - py
+              let tip = b.y - b.size.height - 0.2 * em
+              let y2 = tip - 0.7 * em
+              (((x, top), (x, top - 0.5 * em), (side, top - 0.5 * em), (side, y2), (tx, y2), (tx, tip - head * 0.8)), tip, -1)
+            } else if b.from == "bottom" {
+              let side = calc.max(x, ..below.map(p => p.x + p.width)) + 0.7 * em
+              let tip = b.y + 0.2 * em
+              let y2 = tip + 0.95 * em
+              (((x, y), (x, y1), (side, y1), (side, y2), (tx, y2), (tx, tip + head * 0.8)), tip, 1)
+            } else {
+              let tip = b.y - b.size.height - 0.2 * em
+              let y2 = tip - (if shared { 1.15 } else { 0.85 }) * em
+              let mid = below.filter(p => p.y < b.y - em)
+              if mid.len() == 0 { (((x, y), (x, y2), (tx, y2), (tx, tip - head * 0.8)), tip, -1) } else {
+                let side = calc.min(..mid.map(p => p.x)) - 0.45 * em
+                (((x, y), (x, y1), (side, y1), (side, y2), (tx, y2), (tx, tip - head * 0.8)), tip, -1)
+              }
+            }
+            place(top + left, _round-path(line, 0.45 * em, 0.9pt + c))
+            place(top + left, curve(fill: c, curve.move((tx, tip)), curve.line((tx - head * 0.4, tip + dir * head)),
+              curve.line((tx + head * 0.4, tip + dir * head)), curve.close()))
+          }
+        }
+      })
+    }
+    context {   // room for an arrow over the first line
+      let start = query(selector(<tb-step-start>).before(here())).last().location()
+      let ends = query(selector(<tb-step-end>).after(start))
+      if ends.len() > 0 and query(selector(<tb-step>).after(start).before(ends.first().location())).any(m => m.value.at("from", default: "") == "right") { v(0.7em) }
+    }
+    {
+      set table(row-gutter: 0.9em)   // room for the arrows between the lines
+      show table: set block(above: 1.6em)   // and for one from a number in the question
+      show math.equation.where(block: false): it => context _step-pt("eq", none, width: measure(it).width) + it
+      body
+    }
+    [#metadata(none)<tb-step-end>]
+    context {   // room for an arrow under the last line
+      let start = query(selector(<tb-step-start>).before(here())).last().location()
+      let pts = query(selector(<tb-step>).after(start).before(here())).map(m => m.value)
+      if pts.any(p => p.kind == "in" and p.from == "bottom") { v(0.9em) }
+    }
+  })
+}
+// A table cell with a curved, labelled arrow from its number to the number in the next cell:
+//   hop-arrow([0.10], [x10 dilution]), [0.010]
+// The arrow fills the rest of the cell, so align these columns left and make them equally wide.
+// bend: "up" curves over the top with the label above it, "down" underneath with the label below.
+// color: 0 blue, 1 orange, 2 green, as in #step-arrows.
+#let hop-arrow(number, label, bend: "up", color: 0) = context if _web() {
+  // the line stretches to the width of the cell; the head keeps its shape
+  let arrow = _el("span", class: "hop-arc", {
+    _el("svg", class: "hop-line", viewBox: "0 0 100 20", preserveAspectRatio: "none", aria-hidden: "true",
+      _el("path", d: "M0 20Q48 -8 100 16.5", vector-effect: "non-scaling-stroke", []))
+    _el("svg", class: "hop-head", viewBox: "0 0 9 9", aria-hidden: "true", _el("path", d: "M9 9L1.34 8.27L4.54 2.73z", []))
+  })
+  let words = _el("span", label)
+  _el("span", class: "hop-cell", {
+    _el("span", number)
+    _el("span", class: "hop hop-" + bend, style: "--c:var(--s" + str(color) + ")", if bend == "up" { words + arrow } else { arrow + words })
+  })
+} else {
+  let c = step-colors.at(color)
+  let mid = 11.3pt   // the middle of the cell, level with the middle of the numbers: both ends of the arrow are here
+  let y(v) = if bend == "up" { mid - v } else { mid + v }   // v: distance from the middle, on the side it bends to
+  let words = text(size: 0.8em, fill: c, label)
+  grid(columns: (auto, 1fr), column-gutter: 0.3em, align: horizon, number, layout(size => {
+    let w = size.width
+    let tall = measure(words).height
+    box(width: w, height: 2 * mid, {
+      place(top + left, curve(stroke: 0.9pt + c, curve.move((0pt, y(0pt))), curve.quad((w * 0.48, y(11.5pt)), (w - 4pt, y(1.9pt)))))
+      place(top + left, curve(fill: c, curve.move((w, y(0pt))), curve.line((w - 5.5pt, y(0.2pt))), curve.line((w - 3.8pt, y(4pt))), curve.close()))
+      place(top + center, dy: if bend == "up" { y(8pt) - tall } else { y(8pt) }, words)
+    })
+  }))
+}
 // ---------------------------------------------------------------- inline
 // Do not put a pill, maths or a chemical formula in a heading: haita writes web headings as plain text.
 #let pill(color: blue, body) = context if _web() {
@@ -324,6 +528,18 @@
   block(above: 0.8em, below: 0.4em, width: 100%,
     grid(columns: (1fr,) * columns, column-gutter: 0.6em, row-gutter: 1em, ..items.pos().map(it => align(center, it))))
 }
+// A footnote, straight after the word it belongs to: concordant#note[Within 0.10 cm3 of each other.]
+// Web: a small number that shows the note on rollover, or on a tap (web.js, web.css). Print: a normal footnote.
+// The note is text, maths or formulas in one paragraph. Not in headings, #diagram or #drawn.
+#let _note-no = counter("tb-note")
+#let note(body) = context if _web() {
+  _note-no.step()
+  context {
+    let n = str(_note-no.get().first())
+    _el("button", class: "note-mark", type: "button", popovertarget: "note-" + n, aria-label: "Footnote " + n, n)
+    _el("span", class: "note-text", id: "note-" + n, popover: "auto", role: "note", body)
+  }
+} else { footnote(body) }
 // Centred in print and on the web (HTML export ignores align): #centred(ch("2H2O -> 2H2 + O2"))
 #let centred(body) = context if _web() { _el("div", class: "centred", body) } else { align(center, body) }
 
@@ -333,10 +549,19 @@
 #let crit-c = pill(color: orange)[Criterion C]
 #let crit-d = pill(color: green.darken(10%))[Criterion D]
 
-// Key word: bold in the text and listed in the chapter glossary.
+// Key word: bold in the text and listed in the chapter glossary. On the web the meaning also shows on rollover
+// or on a tap, like a #note (web.js).
+#let _kw-no = counter("tb-kw")
 #let kw(term, meaning) = {
   [#metadata((term: term, meaning: meaning))<kw>]
-  strong(term)
+  context if _web() {
+    _kw-no.step()
+    context {
+      let id = "kw-" + str(_kw-no.get().first())
+      _el("strong", class: "kw", role: "button", tabindex: "0", data-note: id, aria-describedby: id, term)
+      _el("span", class: "note-text", id: id, popover: "auto", role: "note", meaning)
+    }
+  } else { strong(term) }
 }
 
 #let hint(body) = if SUP { context if _web() { _el("p", class: "hint")[Hint: #body] }
@@ -373,7 +598,7 @@
   }
 }
 
-#let checkpoint(title: [Check your understanding], body) = context if _web() {
+#let checkpoint(title: [Questions], body) = context if _web() {
   _el("section", class: "checkpoint", { _el("p", class: "box-title", title); body })
 } else {
   block(above: 1.4em, below: 0.6em, sticky: true, text(size: 11pt, weight: "bold", fill: accent, title))
@@ -423,6 +648,16 @@
 #let chapter-page(title: [Title], numbered: true, doc) = {
   set text(font: "IBM Plex Sans")    // also when a chapter file is previewed on its own
   show figure.caption: set text(0.9em, style: "italic", fill: black.transparentize(35%))   // italic and fainter
+  // Fractions in a line of text are full height, as in a displayed equation. In print, Typst lets tall maths stick
+  // out of its line, so an invisible strut beside it makes room and fractions in neighbouring rows do not touch.
+  // (Do not use "set par" on inline maths for this: it ends the paragraph.)
+  show "\u{ad}": none   // *mono*-?protic: the -? only lets the bold end inside a word
+  show math.frac: it => math.display(it)
+  show math.equation.where(block: false): it => if repr(it.body).contains("frac(") {
+    // one on each side, because a long equation can wrap onto a second line
+    let strut = context if not _web() { box(width: 0pt, height: 2.1em, baseline: 0.75em) }
+    strut + it + strut
+  } else { it }
   // each table is its own group for #to. Without this, in the one-page preview every table lines up with the others
   show table: it => [#metadata("q")<ws-q>] + it
   set heading(numbering: "1.1") if numbered
@@ -446,6 +681,9 @@
   counter(figure.where(kind: image)).update(0)
   counter(figure.where(kind: table)).update(0)
   _qn.update(0)
+  _note-no.update(0)
+  _kw-no.update(0)
+  counter(footnote).update(0)
   std.title(title)
   [#metadata(none)<tb-chapter>]
   doc

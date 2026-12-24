@@ -68,6 +68,48 @@ Commit and push in VS Code (Source Control: write a message, Commit, Sync Change
 - `size:` `"small"`, `"medium"`, `"large"` or `(width, height)`. Also `xlim`, `ylim`, `xstep`, `ystep`, `origin: false`, and any `lq.diagram` option.
 - `fit-values(x, y, ..)` returns `gradient`, `intercept`, `coefficients` and `f` for text and answers.
 
+## Simulations and interactive elements
+
+```typst
+#sim("ph-scale.html", caption: [...], alt: "what it shows, for screen readers")
+```
+
+- Each simulation is a web page in `sims/` (HTML + JavaScript). On the website it runs inside the page; in the PDF it becomes a QR code that opens it on a phone.
+- Extra files it loads (a 3D model, an image, a shared script) go in `sims/` too and are listed: `#sim("molecule.html", files: ("water.glb",))`.
+- To fit its frame without a scroll bar, a simulation sends its height: `parent.postMessage({ simHeight: document.body.getBoundingClientRect().height }, "*")` (see `sims/ph-scale.html`).
+- `site-url` in `textbook_template.typ` is the published address used for the QR codes.
+
+## Footnotes
+
+```typst
+The titres are concordant#note[Within 0.10 cm#super[3] of each other.], so take the mean.
+```
+
+- On the website a small number shows the note on rollover, or on a tap on a phone (tap elsewhere to close). In print it is a normal footnote at the bottom of the page.
+- Put it straight after the word, with no space. Not straight after a power: in print, a note 1 after cm#super[3] looks like a power of 31. Numbers start again in each lesson.
+- A note is one paragraph of text, maths or formulas. Do not use it in headings, `#diagram` or `#drawn`.
+
+Key words, `#kw([titre], [the volume of solution added])`, show their meaning in the same way on the website, and are listed in the lesson's glossary.
+
+## Arrows between steps
+
+```typst
+#step-arrows(table(columns: (auto, 1fr), stroke: none,
+  [*Step 1.*], $n = 4.0 / 40 = #step-out("n", "0.10") "mol"$,
+  [*Step 2.*], $c = #step-in("n", "0.10") / 0.500 = 0.20 med "mol/dm"^3$))
+```
+
+- `step-out` (the answer) gets a highlight box, and an arrow in the same colour goes from it to `step-in` (where it is used again) with the same name. The number the arrow points to takes its colour; the one in the box keeps the normal text colour. The numbers stay selectable text.
+- An arrow can also start at a number in the question: put the question inside `#step-arrows[...]` with the table and write the number as `$#step-out("c", "0.10")$`. See the worked example in `chapters/acids-bases/strong-and-weak-acids.typ`.
+- For a word instead of a number, write `#step-word("p", "diprotic")` in the question. If its arrow would cross another one, write `#step-in("p", "2", from: "right")`: it goes over the top of the word, around the right end of the question, and down to the number.
+- On the website each box and arrow fades in when the reader scrolls to that line. In print they are always shown. A worked example (`#example`) with arrows gets a Replay button in its top right corner by itself.
+- The arrow goes around the equations. By default it goes around the left and points down at the number: use this for the top of a fraction. For the bottom of a fraction write `#step-in("V", "0.500", from: "bottom")`: it goes around the right and points up. See the worked example in `chapters/acids-bases/ph-and-concentration.typ`.
+- `hop-arrow([0.10], [×10 dilution])` is a table cell with a curved, labelled arrow from its number to the one in the next cell. Make the columns equally wide and aligned left. `bend: "down"` curves the arrow underneath; `color: 1` makes it orange. See the dilution table in the same chapter.
+
+## Bold part of a word
+
+`*mono*-?protic` gives **mono**protic. Typst does not let a star between two letters end the bold (`*mono*protic` is an error), so put `-?` there. The template removes it, so nothing is added to the page and the word does not split.
+
 ## Rules
 
 - `#skel`, `#disp`, `#covd` and `#dotcross` work anywhere without `#diagram`, but each sits on its own line. In a sentence use `#chem("CH3CH2OH")`.

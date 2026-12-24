@@ -45,7 +45,7 @@ Use the mass number of each isotope as its mass. If there are three isotopes, ad
 The answer is closer to 35 than to 37, because there is much more chlorine-35. This is a good check: the #ch("A_r") is always closest to the mass of the most common isotope.
 
 #misconception[
-  Do not just take the average of the two masses: (35 + 37) ÷ 2 = 36 is wrong, because the two isotopes are not equally common.
+  Do not just take the average of the two masses: $(35 + 37) / 2 = 36$ is wrong, because the two isotopes are not equally common.
 ]
 
 = Working backwards

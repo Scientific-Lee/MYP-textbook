@@ -58,7 +58,7 @@ In a #kw([titration], [adding one solution from a burette to another until they 
     [*Titre (cm³)*], [22.50], [21.70], [21.90], [21.85],
   )
   Run 2 and run 3 are within 0.10 cm³, so they are concordant. Run 1 is not.
-  $ "mean titre" = (21.90 + 21.85) / 2 = 21.88 "cm"^3 $
+  $ "mean titre" = (21.90 + 21.85) / 2 = 21.88 med "cm"^3 $
 ]
 
 = Making a pure salt from an alkali
@@ -88,7 +88,7 @@ Sodium, potassium and ammonium salts are made from an alkali. The extra alkali w
     [$c$ (mol/dm³)], [0.150], [*0.125*],
     [$n$ (mol)], [0.150 × 0.02080 = 0.00312], [0.00312 (ratio 1 : 1)],
   )
-  #ch("NaOH + HNO3 -> NaNO3 + H2O"). $c("NaOH") = 0.00312 / 0.0250 = 0.125 "mol/dm"^3$
+  #ch("NaOH + HNO3 -> NaNO3 + H2O"). $c("NaOH") = 0.00312 / 0.0250 = 0.125 med "mol/dm"^3$
 ]
 
 #example(title: [a 2 : 1 reaction])[
@@ -98,9 +98,9 @@ Sodium, potassium and ammonium salts are made from an alkali. The extra alkali w
     table.header[][#ch("NaOH")][#ch("H2SO4")],
     [$V$ (dm³)], [0.01860], [0.0200],
     [$c$ (mol/dm³)], [0.150], [*0.0698*],
-    [$n$ (mol)], [0.150 × 0.01860 = 0.00279], [0.00279 ÷ 2 = 0.001395],
+    [$n$ (mol)], [0.150 × 0.01860 = 0.00279], [$0.00279 / 2 = 0.001395$],
   )
-  #ch("2NaOH + H2SO4 -> Na2SO4 + 2H2O"): 2 mol of NaOH react with 1 mol of #ch("H2SO4"). $c("H"_2"SO"_4) = 0.001395 / 0.0200 = 0.0698 "mol/dm"^3$
+  #ch("2NaOH + H2SO4 -> Na2SO4 + 2H2O"): 2 mol of NaOH react with 1 mol of #ch("H2SO4"). $c("H"_2"SO"_4) = 0.001395 / 0.0200 = 0.0698 med "mol/dm"^3$
 ]
 
 = Check your understanding
@@ -108,7 +108,7 @@ Sodium, potassium and ammonium salts are made from an alkali. The extra alkali w
 #checkpoint[
   #q(answer: [
     + 21.40 and 21.30 (within 0.10 cm³). 21.75 is not concordant, and 22.00 is the rough titre.
-    + $(21.40 + 21.30) / 2 = 21.35 "cm"^3$
+    + $(21.40 + 21.30) / 2 = 21.35 med "cm"^3$
   ])[
     A student recorded these titres: rough 22.00 cm³, then 21.40, 21.75 and 21.30 cm³.
     + *Identify* the concordant titres.
@@ -116,12 +116,12 @@ Sodium, potassium and ammonium salts are made from an alkali. The extra alkali w
     #lines(3)
   ]
 
-  #q(answer: [#ch("LiOH + HCl -> LiCl + H2O"). $n("HCl") = 0.200 times 0.01750 = 0.00350 "mol"$. Ratio 1 : 1, so $n("LiOH") = 0.00350 "mol"$. $c = 0.00350 / 0.0250 = 0.140 "mol/dm"^3$])[
+  #q(answer: [#ch("LiOH + HCl -> LiCl + H2O"). $n("HCl") = 0.200 times 0.01750 = 0.00350 "mol"$. Ratio 1 : 1, so $n("LiOH") = 0.00350 "mol"$. $c = 0.00350 / 0.0250 = 0.140 med "mol/dm"^3$])[
     25.0 cm³ of lithium hydroxide was titrated with 0.200 mol/dm³ hydrochloric acid. The mean titre was 17.50 cm³. *Calculate* the concentration of the lithium hydroxide.
     #lines(5)
   ]
 
-  #q(answer: [#ch("Ca(OH)2 + 2HCl -> CaCl2 + 2H2O"). $n("HCl") = 0.0500 times 0.01920 = 0.000960 "mol"$. One #ch("Ca(OH)2") reacts with two HCl, so $n("Ca(OH)"_2) = 0.000960 / 2 = 0.000480 "mol"$. $c = 0.000480 / 0.0250 = 0.0192 "mol/dm"^3$])[
+  #q(answer: [#ch("Ca(OH)2 + 2HCl -> CaCl2 + 2H2O"). $n("HCl") = 0.0500 times 0.01920 = 0.000960 "mol"$. One #ch("Ca(OH)2") reacts with two HCl, so $n("Ca(OH)"_2) = 0.000960 / 2 = 0.000480 "mol"$. $c = 0.000480 / 0.0250 = 0.0192 med "mol/dm"^3$])[
     Limewater is calcium hydroxide solution, #ch("Ca(OH)2"). 25.0 cm³ of limewater was titrated with 0.0500 mol/dm³ hydrochloric acid. The mean titre was 19.20 cm³. *Calculate* the concentration of the limewater.
     #hint[One #ch("Ca(OH)2") has two #ch("OH-") ions. How many HCl does it need?]
     #lines(6)

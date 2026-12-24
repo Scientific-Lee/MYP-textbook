@@ -42,7 +42,7 @@ According to the Brønsted-Lowry theory, an acid is a substance that can donate 
 
 #keydef(idea: [Brønsted-Lowry acids are proton donors - they contain hydrogen atoms that can be donated as #ch("H+") ions.])
 
-Acids will therefore #kw([disassociate])[to split up] (split up) in water to produce #ch("H+") ions:
+Acids will therefore #kw([dissociate], [to split up into ions]) (split up) in water to produce #ch("H+") ions:
 
 // #to before each arrow and + lines them up between the rows (keep the equation cell left-aligned).
 #table(

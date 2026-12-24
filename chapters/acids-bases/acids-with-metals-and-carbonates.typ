@@ -22,7 +22,7 @@
   ),
   caption: [An acid reacting with a metal.])
 
-You will see *fizzing*, the metal *disappearing*, and the tube getting *warm*.
+You will see #kw([effervescence], [fizzing: bubbles of gas are produced]), the metal *disappearing*, and the tube getting *warm*.
 
 Not every metal reacts. Copper is not reactive enough: nothing happens when copper is put in hydrochloric acid.
 
@@ -38,7 +38,7 @@ Not every metal reacts. Copper is not reactive enough: nothing happens when copp
   ),
   caption: [An acid reacting with a carbonate.])
 
-Both reactions fizz, so you cannot tell from the fizzing which gas is made. You need to test the gas.
+Both reactions effervesce, so you cannot tell from the effervescence which gas is made. You need to test the gas.
 
 = Testing the gases
 
@@ -59,7 +59,7 @@ Both reactions fizz, so you cannot tell from the fizzing which gas is made. You 
   At each station, add a small piece of metal or a small spatula of carbonate to 3 cm³ of dilute acid in a test tube. Record what you see and feel, then test the gas.
 ]
 
-#safety[Wear goggles. Add only a small amount of solid: the mixture can froth up out of the tube. Never put your thumb over a tube that is fizzing.]
+#safety[Wear goggles. Add only a small amount of solid: the mixture can froth up out of the tube. Never put your thumb over a tube that is effervescing.]
 
 = Neutralisation or not?
 
@@ -98,7 +98,7 @@ In a neutralisation, a *base accepts #ch("H+")* from the acid (see #see("acids-b
   ]
 
   #q(answer: [Both reactions make a gas. Test the gas from each tube with a lit splint: hydrogen (from the metal) burns with a squeaky pop. Bubble the other gas through limewater: carbon dioxide (from the carbonate) turns it cloudy.])[
-    Two test tubes of acid both fizz. One contains a metal and one contains a carbonate. *Describe* how you could find out which is which.
+    Two test tubes of acid both effervesce. One contains a metal and one contains a carbonate. *Describe* how you could find out which is which.
     #lines(4)
   ]
 

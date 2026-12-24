@@ -14,7 +14,7 @@ You do not need to remember the results on this page. Use the tables as a refere
 
 = Carbonate ions
 
-Add *dilute acid* to the salt. A carbonate fizzes and gives off carbon dioxide, which turns *limewater cloudy*.
+Add *dilute acid* to the salt. A carbonate #kw([effervesces], [fizzes: bubbles of gas are produced]) and gives off carbon dioxide, which turns *limewater cloudy*.
 
 #centred(ch("CO3^2- + 2H+ -> H2O + CO2"))
 
@@ -60,7 +60,7 @@ A salt has a positive ion and a negative ion. Test for each one: the cation test
     table.header[*Result*][*Tells you*],
     [green-blue flame], [#ch("Cu^2+")],
     [blue precipitate with sodium hydroxide solution], [#ch("Cu^2+")],
-    [no fizzing with dilute acid], [not a carbonate],
+    [no effervescence with dilute acid], [not a carbonate],
     [no precipitate with nitric acid and silver nitrate], [not a halide],
     [white precipitate with hydrochloric acid and barium chloride], [#ch("SO4^2-")],
   )
@@ -78,7 +78,7 @@ A salt has a positive ion and a negative ion. Test for each one: the cation test
     *Identify* the negative ion in each salt.
     + A cream precipitate forms with nitric acid and silver nitrate.
     + A white precipitate forms with hydrochloric acid and barium chloride.
-    + The salt fizzes with dilute acid, and the gas turns limewater cloudy.
+    + The salt effervesces with dilute acid, and the gas turns limewater cloudy.
     #lines(3)
   ]
 
@@ -88,10 +88,10 @@ A salt has a positive ion and a negative ion. Test for each one: the cation test
   ]
 
   #q(answer: [
-    + sodium bromide, #ch("NaBr"). The yellow-orange flame shows #ch("Na+"); no fizzing rules out carbonate; the cream precipitate shows #ch("Br-").
+    + sodium bromide, #ch("NaBr"). The yellow-orange flame shows #ch("Na+")\; no effervescence rules out carbonate; the cream precipitate shows #ch("Br-").
     + #ch("Ag+(aq) + Br-(aq) -> AgBr(s)")
   ])[
-    A white solid gives a yellow-orange flame. It does not fizz with dilute acid. Its solution gives a cream precipitate with nitric acid and silver nitrate.
+    A white solid gives a yellow-orange flame. It does not effervesce with dilute acid. Its solution gives a cream precipitate with nitric acid and silver nitrate.
     + *Identify* the salt. *Explain* how each result helps.
     + *Write* the ionic equation for the reaction with silver nitrate.
     #lines(5)

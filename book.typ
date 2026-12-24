@@ -45,6 +45,19 @@
   rules.join("\n")
 }
 
+// Every file used by #sim (and its files:) goes into the website as sims/<file>, once.
+#let _sim-assets() = context {
+  let seen = ()
+  for m in query(<tb-sim>) {
+    for f in (m.value.file,) + m.value.files {
+      if f not in seen {
+        seen.push(f)
+        asset("/sims/" + f, read("sims/" + f, encoding: none))
+      }
+    }
+  }
+}
+
 #let textbook(
   title: "Textbook",
   authors: (),
@@ -58,10 +71,13 @@
   lang: "en",
   tree: tree,
   paged-renderer: _print.with(licence: licence),
-  html-renderer: new-hamber.html-renderer.with(
-    extra-css: read("web.css") + "\n" + _unit-button-css(tree),
-    extra-head-content: html.script(read("web.js")),   // collapsible units in the sidebar
-    sidebar-image: html.div(class: "book-title", html.strong(title)),
-    footer-content: [#_credit(authors, licence) · Built with #link("https://github.com/wensimehrp/haita")[Haita]],
-  ),
+  html-renderer: (..args) => {
+    _sim-assets()
+    new-hamber.html-renderer(..args,
+      extra-css: read("web.css") + "\n" + _unit-button-css(tree),
+      extra-head-content: html.script(read("web.js")),   // collapsible sidebar units, simulation heights
+      sidebar-image: html.div(class: "book-title", html.strong(title)),
+      footer-content: [#_credit(authors, licence) · Built with #link("https://github.com/wensimehrp/haita")[Haita]],
+    )
+  },
 )
